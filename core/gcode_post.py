@@ -19,6 +19,8 @@ from core.laser_store import (
 
 _S_TOKEN_RE = re.compile(r"\bS\d+(?:\.\d+)?\b")
 _SPINDLE_MODE_RE = re.compile(r"\bM[34]\b")
+_Z_TOKEN_RE = re.compile(r"\s*\bZ[-+]?(?:\d+(?:\.\d*)?|\.\d+)\b", re.I)
+_XY_TOKEN_RE = re.compile(r"\b[XY][-+]?(?:\d+(?:\.\d*)?|\.\d+)\b", re.I)
 
 
 def _resolve_runtime_params(
@@ -104,10 +106,12 @@ def post_process_gcode(
     freq_hz_override: Optional[int] = None,
     emit_grbl_freq: bool = True,
     remap_spindle_power: bool = True,
+    strip_z_moves: bool = True,
 ) -> str:
     """
-    Prepend the validated FluidNC/GRBL laser header and normalize M3/M4/S commands.
-    Guarantees manual-focus compliance (inserts zero Z focus moves) and appends M5 off footer.
+    Prepend the validated FluidNC/GRBL laser header, strip CNC Z-plunge moves when
+    strip_z_moves=True, and normalize M3/M4/S commands.
+    Guarantees manual-focus compliance (zero Z focus moves) and appends M5 off footer.
     """
     rt = _resolve_runtime_params(laser, power_pct_override, freq_hz_override)
     header = build_laser_header(
@@ -129,10 +133,17 @@ def post_process_gcode(
             continue
 
         updated = ln
-        if remap_spindle_power and not stripped.startswith(";"):
+        if not stripped.startswith(";"):
             code_part, sep, comment_part = ln.partition(";")
-            upper_code = code_part.upper()
-            if _SPINDLE_MODE_RE.search(upper_code) or _S_TOKEN_RE.search(upper_code):
+            if strip_z_moves and _Z_TOKEN_RE.search(code_part):
+                if _XY_TOKEN_RE.search(code_part):
+                    code_part = re.sub(r" {2,}", " ", _Z_TOKEN_RE.sub("", code_part)).strip()
+                    updated = f"{code_part} {sep}{comment_part}".strip() if sep else code_part
+                else:
+                    body_lines.append(f"; [MMLASER ZERO-Z STRIPPED] {stripped}")
+                    continue
+
+            if remap_spindle_power and (_SPINDLE_MODE_RE.search(code_part.upper()) or _S_TOKEN_RE.search(code_part.upper())):
                 try:
                     new_code = _SPINDLE_MODE_RE.sub(rt["pwm_mode"], code_part)
                     if _S_TOKEN_RE.search(new_code):

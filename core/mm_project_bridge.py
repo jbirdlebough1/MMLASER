@@ -316,8 +316,8 @@ def _set_child_val(parent: ET.Element, tag: str, value: str) -> ET.Element:
     return el
 
 
-def _build_laser_tool_def(laser: Dict[str, Any], s_value: int, freq_hz: int, feed_mm_min: float) -> ET.Element:
-    """Build native MillMage <ToolDef> representing the laser spot/power/focus datum."""
+def _build_laser_tool_def(laser: Dict[str, Any], s_value: int, freq_hz: int, feed_mm_s: float) -> ET.Element:
+    """Build native MillMage <ToolDef> representing the laser spot/power/focus datum (feeds in mm/s)."""
     td = ET.Element("ToolDef")
     ET.SubElement(td, "name", {"Value": f"{laser['name']} ({laser['controller'].upper()} | {freq_hz}Hz | F:{float(laser['focal_length_mm']):g}mm)"})
     ET.SubElement(td, "type", {"Value": "End Mill"})
@@ -325,9 +325,9 @@ def _build_laser_tool_def(laser: Dict[str, Any], s_value: int, freq_hz: int, fee
     ET.SubElement(td, "diameter", {"Value": f"{float(laser['kerf_mm']):.4f}"})
     ET.SubElement(td, "length", {"Value": f"{float(laser['focal_length_mm']):.3f}"})
     ET.SubElement(td, "fluteCount", {"Value": "1"})
-    ET.SubElement(td, "feedRate", {"Value": f"{feed_mm_min:.2f}"})
-    ET.SubElement(td, "plungeRate", {"Value": "0"})
-    ET.SubElement(td, "rampRate", {"Value": f"{feed_mm_min:.2f}"})
+    ET.SubElement(td, "feedRate", {"Value": f"{feed_mm_s:.4f}"})
+    ET.SubElement(td, "plungeRate", {"Value": f"{feed_mm_s:.4f}"})
+    ET.SubElement(td, "rampRate", {"Value": f"{feed_mm_s:.4f}"})
     ET.SubElement(td, "rampAngle", {"Value": "0"})
     ET.SubElement(td, "spindleSpeed", {"Value": str(int(s_value))})
     ET.SubElement(td, "passDepth", {"Value": "0"})
@@ -388,6 +388,7 @@ def apply_laser_to_mage(
     feed_mm_min = float(laser["feed_rate_mm_min"] if feed_rate_override is None else feed_rate_override)
     if feed_mm_min <= 0.0:
         raise ValueError("Feed rate must be > 0")
+    feed_mm_s = round(feed_mm_min / 60.0, 4)
 
     s_value = compute_s_value(pct, int(laser["s_max"]))
     eff_watts = compute_effective_watts(float(laser["optical_watts"]), pct)
@@ -420,7 +421,7 @@ def apply_laser_to_mage(
         existing_td = op.find("ToolDef")
         if existing_td is not None:
             op.remove(existing_td)
-        new_td = _build_laser_tool_def(laser, s_value, freq_hz, feed_mm_min)
+        new_td = _build_laser_tool_def(laser, s_value, freq_hz, feed_mm_s)
         op.insert(0, new_td)
 
         shapes_ch = str(op.attrib.get("Shapes", target_layer) or target_layer)
@@ -433,8 +434,14 @@ def apply_laser_to_mage(
         _set_child_val(op, "doAutoUseLayer", "1")
         _set_child_val(op, "autoUseLayer", shapes_ch)
         _set_child_val(op, "doOutput", "1")
-        _set_child_val(op, "feedRate", str(int(round(feed_mm_min))))
-        _set_child_val(op, "plungeRate", "0")
+        _set_child_val(op, "feedRate", f"{feed_mm_s:.4f}")
+        _set_child_val(op, "plungeRate", f"{feed_mm_s:.4f}")
+        _set_child_val(op, "rampRate", f"{feed_mm_s:.4f}")
+        _set_child_val(op, "rampAngle", "0")
+        _set_child_val(op, "cutEntryType", "0")
+        _set_child_val(op, "useTrochoidal", "0")
+        _set_child_val(op, "halfCircle", "0")
+        _set_child_val(op, "doTabs", "0")
         _set_child_val(op, "passDepth", "0")
         _set_child_val(op, "startDepth", "0")
         _set_child_val(op, "finalDepth", "0")

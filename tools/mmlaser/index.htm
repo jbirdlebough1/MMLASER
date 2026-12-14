@@ -247,18 +247,18 @@
 
             <div>
               <label for="fOpticalWatts">Rated Optical Output (W)</label>
-              <input type="number" id="fOpticalWatts" step="0.1" min="0.1" required placeholder="e.g. 70 or 5" />
+              <input type="number" id="fOpticalWatts" step="any" min="0.01" required placeholder="e.g. 70 or 5" />
             </div>
             <div>
               <label for="fFeedRate">Default Feed Rate (mm/min)</label>
-              <input type="number" id="fFeedRate" step="10" min="1" value="1800" required />
+              <input type="number" id="fFeedRate" step="any" min="1" value="1800" required />
             </div>
 
             <div class="form-full">
               <label for="fPowerPct">Power (0 - 100%) — Live Optical Output Watts</label>
               <div class="row-inline">
                 <input type="range" id="fPowerSlider" min="0" max="100" step="0.5" value="50" />
-                <input type="number" id="fPowerPct" min="0" max="100" step="0.5" value="50" style="width:90px;" />
+                <input type="number" id="fPowerPct" min="0" max="100" step="any" value="50" style="width:90px;" />
               </div>
               <div class="readout-box" style="margin-top:6px;">
                 <span>Optical Output: <span class="readout-highlight" id="liveWattsReadout">-- W</span></span>
@@ -282,17 +282,17 @@
               <label for="fFreqHz">Laser PWM Frequency (Restricted: 5,000 - 25,000 Hz)</label>
               <div class="row-inline">
                 <input type="range" id="fFreqSlider" min="5000" max="25000" step="100" value="20000" />
-                <input type="number" id="fFreqHz" min="5000" max="25000" step="100" value="20000" style="width:110px;" required />
+                <input type="number" id="fFreqHz" min="5000" max="25000" step="1" value="20000" style="width:110px;" required />
               </div>
             </div>
 
             <div>
               <label for="fBeamX">Beam Size X (mm)</label>
-              <input type="number" id="fBeamX" step="0.005" min="0.005" required placeholder="e.g. 0.12 or 0.08" />
+              <input type="number" id="fBeamX" step="any" min="0.001" required placeholder="e.g. 0.12 or 0.08" />
             </div>
             <div>
               <label for="fBeamY">Beam Size Y (mm)</label>
-              <input type="number" id="fBeamY" step="0.005" min="0.005" required placeholder="e.g. 0.18 or 0.08" />
+              <input type="number" id="fBeamY" step="any" min="0.001" required placeholder="e.g. 0.18 or 0.08" />
             </div>
 
             <div class="form-full readout-box">
@@ -303,7 +303,7 @@
 
             <div>
               <label for="fFocalMm">Focal Length (mm)</label>
-              <input type="number" id="fFocalMm" step="0.01" min="0" required placeholder="e.g. 30 or 18.86" />
+              <input type="number" id="fFocalMm" step="any" min="0" required placeholder="e.g. 30 or 18.86" />
             </div>
             <div>
               <label for="fFocalRef">Focal Reference Note (Datum)</label>
@@ -357,13 +357,13 @@
           <label for="opPowerPct">Operation Power Override (0 - 100%)</label>
           <div class="row-inline">
             <input type="range" id="opPowerSlider" min="0" max="100" step="0.5" value="50" />
-            <input type="number" id="opPowerPct" min="0" max="100" step="0.5" value="50" style="width:90px;" />
+            <input type="number" id="opPowerPct" min="0" max="100" step="any" value="50" style="width:90px;" />
           </div>
           <div class="meta-line">Live Optical Output: <b id="opLiveWatts">-- W</b></div>
         </div>
         <div>
           <label for="opFreqHz">Operation Frequency (5,000 - 25,000 Hz)</label>
-          <input type="number" id="opFreqHz" min="5000" max="25000" step="100" value="20000" />
+          <input type="number" id="opFreqHz" min="5000" max="25000" step="1" value="20000" />
         </div>
       </div>
 
@@ -386,13 +386,13 @@
         </div>
         <div>
           <label for="gcFreqHz">PWM Frequency (5,000 - 25,000 Hz)</label>
-          <input type="number" id="gcFreqHz" min="5000" max="25000" step="100" value="20000" />
+          <input type="number" id="gcFreqHz" min="5000" max="25000" step="1" value="20000" />
         </div>
         <div class="form-full">
           <label for="gcPowerPct">Power Override (0 - 100%): <b id="gcLiveWatts">-- W optical</b></label>
           <div class="row-inline">
             <input type="range" id="gcPowerSlider" min="0" max="100" step="0.5" value="50" />
-            <input type="number" id="gcPowerPct" min="0" max="100" step="0.5" value="50" style="width:90px;" />
+            <input type="number" id="gcPowerPct" min="0" max="100" step="any" value="50" style="width:90px;" />
           </div>
         </div>
         <div>

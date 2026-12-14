@@ -211,6 +211,12 @@ def gate_4_mage_operations_and_post_close_forceload():
         op1 = ops1[0]
         assert op1.find("startDepth").attrib["Value"] == "0", "Zero Z-plunge violated on startDepth!"
         assert op1.find("finalDepth").attrib["Value"] == "0", "Zero Z-plunge violated on finalDepth!"
+        assert op1.find("feedRate").attrib["Value"] == "50.0000", "feedRate must be mm/s (3000 mm/min = 50.0000 mm/s)!"
+        assert op1.find("rampRate").attrib["Value"] == "50.0000"
+        assert op1.find("rampAngle").attrib["Value"] == "0"
+        assert op1.find("cutEntryType").attrib["Value"] == "0"
+        assert op1.find("useTrochoidal").attrib["Value"] == "0"
+        assert op1.find("doTabs").attrib["Value"] == "0"
         assert op1.find("spindleSpeed").attrib["Value"] == "500"
         op_name = op1.find("name").attrib["Value"]
         assert "50% (35W)" in op_name and "20000Hz" in op_name and "0.12x0.18mm" in op_name and "F:18.86mm" in op_name
@@ -287,13 +293,17 @@ def gate_5_gcode_and_zero_z_focus_invariant():
         "beam_x_mm": 0.08,
         "beam_y_mm": 0.08,
     })
-    sample_nc = "G0 X10 Y10\nM3 S1000\nG1 X50 Y50 F1500\nM5\n"
+    sample_nc = "G0 Z20.0\nG0 X10 Y10\nG1 Z-0.1 F6\nM3 S1000\nG1 X50 Y50 Z-0.1 F1500\nM5\n"
     out_grbl = post_process_gcode(sample_nc, lynyen)
     assert "$32=1" in out_grbl and "$33=15000" in out_grbl
     assert "POWER: 50% = 2.50W optical" in out_grbl
     assert "MANUAL FOCUS: 30 mm (from base of outer frame)" in out_grbl
     assert "M4 S500" in out_grbl
-    assert not z_move_re.search(out_grbl), f"Forbidden Z move found in GRBL output:\n{out_grbl}"
+    assert "[MMLASER ZERO-Z STRIPPED] G0 Z20.0" in out_grbl
+    assert "[MMLASER ZERO-Z STRIPPED] G1 Z-0.1 F6" in out_grbl
+    assert "G1 X50 Y50 F1500" in out_grbl
+    active_grbl_code = "\n".join(ln.split(";", 1)[0] for ln in out_grbl.splitlines())
+    assert not z_move_re.search(active_grbl_code), f"Forbidden Z move found in active GRBL code:\n{active_grbl_code}"
     print("[PASS] Gate 5: FluidNC/GRBL G-code headers + power/Hz remapping + ZERO Z-focus move invariant verified.")
 
 
@@ -305,6 +315,7 @@ def gate_6_ui_js_syntax_and_http_routes():
     htm = PROJECT_ROOT / "tools" / "mmlaser" / "index.htm"
     assert htm.exists(), "Missing tools/mmlaser/index.htm"
     txt = htm.read_text(encoding="utf-8")
+    assert 'id="fFeedRate" step="any"' in txt, "fFeedRate must use step='any' so 1800/2500 never fail HTML step validation"
     assert "window.location.protocol === 'file:' ? 'http://127.0.0.1:8085'" in txt
     assert "[NO LASERS CONFIGURED" in txt
     scripts = re.findall(r"<script(?:\s+[^>]*)?>(.*?)</script>", txt, re.S)
