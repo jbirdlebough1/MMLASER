@@ -9,6 +9,7 @@ Post-install configurator for MMLASER:
 import argparse
 import json
 import os
+import stat
 import subprocess
 import sys
 import time
@@ -28,16 +29,35 @@ MMLASER_PORT = 8085
 
 
 def discover_millmage_config_dirs(local_appdata: Optional[Path] = None, roaming_appdata: Optional[Path] = None) -> List[Path]:
-    """Locate existing MillMage config directories across LocalAppData and Roaming AppData."""
-    local_base = Path(local_appdata) if local_appdata else Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
-    roam_base = Path(roaming_appdata) if roaming_appdata else Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
+    """Locate existing MillMage config directories across user profiles (LocalAppData and Roaming AppData)."""
+    appdata_roots: List[Path] = []
+    if local_appdata is not None or roaming_appdata is not None:
+        if local_appdata is not None:
+            appdata_roots.append(Path(local_appdata))
+        if roaming_appdata is not None:
+            appdata_roots.append(Path(roaming_appdata))
+    else:
+        appdata_roots.extend([
+            Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")),
+            Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")),
+        ])
+        users_root = Path(r"C:\Users")
+        if users_root.exists():
+            try:
+                for user_dir in users_root.iterdir():
+                    if user_dir.is_dir() and user_dir.name.lower() not in ("default", "default user", "public", "all users"):
+                        appdata_roots.append(user_dir / "AppData" / "Local")
+                        appdata_roots.append(user_dir / "AppData" / "Roaming")
+            except Exception as scan_err:
+                print(f"[MIL-SPEC HANDLED FAULT] post_install.discover_millmage_config_dirs.scan: {scan_err}", file=sys.stderr)
+
     dirs: List[Path] = []
     seen = set()
-    for base in (local_base, roam_base):
+    for base in appdata_roots:
         for folder in ("MillMage", "MillMage_PreRelease"):
             cand = base / folder
             if cand.exists() and cand.is_dir():
-                key = str(cand).lower()
+                key = str(cand.resolve()).lower()
                 if key not in seen:
                     seen.add(key)
                     dirs.append(cand)
@@ -47,10 +67,14 @@ def discover_millmage_config_dirs(local_appdata: Optional[Path] = None, roaming_
 def merge_laser_webtool_file(target_json: Path, template_entries: Dict[str, Any]) -> bool:
     """
     Merge ONLY MMLASER-owned keys ('Laser') into an existing webtools.json file.
-    Leaves all existing third-party / CLE / Vellum / JStart / FluidNC keys intact.
+    Unlocks read-only attribute before writing and re-locks read-only afterward so MillMage preserves the menu entry.
     """
     existing: Dict[str, Any] = {}
     if target_json.exists():
+        try:
+            os.chmod(target_json, stat.S_IWRITE | stat.S_IREAD)
+        except Exception as chmod_err:
+            print(f"[MIL-SPEC HANDLED FAULT] post_install.merge_laser_webtool_file.unlock({target_json}): {chmod_err}", file=sys.stderr)
         try:
             loaded = json.loads(target_json.read_text(encoding="utf-8"))
             if isinstance(loaded, dict):
@@ -64,6 +88,10 @@ def merge_laser_webtool_file(target_json: Path, template_entries: Dict[str, Any]
 
     target_json.parent.mkdir(parents=True, exist_ok=True)
     target_json.write_text(json.dumps(existing, indent=4) + "\n", encoding="utf-8")
+    try:
+        os.chmod(target_json, stat.S_IREAD)
+    except Exception as lock_err:
+        print(f"[MIL-SPEC HANDLED FAULT] post_install.merge_laser_webtool_file.relock({target_json}): {lock_err}", file=sys.stderr)
     return True
 
 

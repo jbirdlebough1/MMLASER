@@ -403,7 +403,8 @@ def gate_6_ui_js_syntax_and_http_routes():
 
 
 def gate_7_webtools_merge_and_installer():
-    """Gate 7: Non-destructive webtools.json merge preserving CLE/Vellum/JStart/FluidNC + MMLASER_Setup.exe present."""
+    """Gate 7: Read-only webtools.json unlock/merge/relock preserving CLE/Vellum/JStart/FluidNC + MMLASER_Setup.exe present."""
+    import stat
     from installer.post_install import install_millmage_webtool
 
     with tempfile.TemporaryDirectory(prefix="mmlaser_g7_") as tmp:
@@ -417,19 +418,29 @@ def gate_7_webtools_merge_and_installer():
             "FluidNC": {"URL": "http://127.0.0.1:8080/fluidnc?caller=mm"},
             "ThirdPartyTool": {"URL": "https://example.org/tool"},
         }
-        (mm_dir / "webtools.json").write_text(json.dumps(existing_wt, indent=4), encoding="utf-8")
-        written = install_millmage_webtool(local_appdata=tmp_p / "Local", roaming_appdata=tmp_p / "Roaming")
-        assert len(written) == 2
+        wt_path = mm_dir / "webtools.json"
+        dbg_path = mm_dir / "debug_webtools.json"
+        wt_path.write_text(json.dumps(existing_wt, indent=4), encoding="utf-8")
+        # Simulate CLE installer read-only lock before MMLASER merges 'Laser'
+        os.chmod(wt_path, stat.S_IREAD)
+        try:
+            written = install_millmage_webtool(local_appdata=tmp_p / "Local", roaming_appdata=tmp_p / "Roaming")
+            assert len(written) == 2
 
-        merged = json.loads((mm_dir / "webtools.json").read_text(encoding="utf-8"))
-        for k, v in existing_wt.items():
-            assert merged.get(k) == v, f"Existing WebTool '{k}' was altered!"
-        assert merged["Laser"]["URL"] == "http://127.0.0.1:8085/?caller=mm"
-        assert "127.0.0.1:8085" in merged["Laser"]["AllowedDomains"]
+            merged = json.loads(wt_path.read_text(encoding="utf-8"))
+            for k, v in existing_wt.items():
+                assert merged.get(k) == v, f"Existing WebTool '{k}' was altered!"
+            assert merged["Laser"]["URL"] == "http://127.0.0.1:8085/?caller=mm"
+            assert "127.0.0.1:8085" in merged["Laser"]["AllowedDomains"]
+            assert not bool(wt_path.stat().st_mode & stat.S_IWRITE), "webtools.json must be re-locked read-only!"
+        finally:
+            for p in (wt_path, dbg_path):
+                if p.exists():
+                    os.chmod(p, stat.S_IWRITE | stat.S_IREAD)
 
     exe = PROJECT_ROOT / "dist" / "MMLASER_Setup.exe"
     assert exe.exists() and exe.stat().st_size > 1_000_000, f"Missing/invalid installer executable: {exe}"
-    print(f"[PASS] Gate 7: Non-destructive WebTools merge + MMLASER_Setup.exe ({exe.stat().st_size:,} B) verified.")
+    print(f"[PASS] Gate 7: Read-only WebTools merge + MMLASER_Setup.exe ({exe.stat().st_size:,} B) verified.")
 
 
 def run_all():
