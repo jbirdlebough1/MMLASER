@@ -164,6 +164,8 @@ def gate_3_non_destructive_tool_library_merge():
         assert entry["StepOver"] == 0.12
         assert entry["SpindleSpeed"] == 500
         assert abs(entry["FeedRate"] - 60.0) < 0.01  # 3600 mm/min = 60.0 mm/s
+        assert abs(entry["PlungeRate"] - 60.0) < 0.01
+        assert entry["PassDepth"] == 0.1
         assert "[MMLASER]" in entry["Notes"] and "35W" in entry["Notes"] and "20000Hz" in entry["Notes"]
         assert (tdir / "MMLASER.tools").exists()
     print("[PASS] Gate 3: Non-destructive 'Laser' folder merge into MillMageDefault.tools + MMLASER.tools verified.")
@@ -210,12 +212,17 @@ def gate_4_mage_operations_and_post_close_forceload():
         assert len(ops1) == 1
         op1 = ops1[0]
         assert op1.find("startDepth").attrib["Value"] == "0", "Zero Z-plunge violated on startDepth!"
-        assert op1.find("finalDepth").attrib["Value"] == "0", "Zero Z-plunge violated on finalDepth!"
+        assert op1.find("finalDepth").attrib["Value"] == "0.1", "Single-pass 0.1mm prevents MillMage 0.00mm PassDepth warning!"
+        assert op1.find("passDepth").attrib["Value"] == "0.1"
         assert op1.find("feedRate").attrib["Value"] == "50.0000", "feedRate must be mm/s (3000 mm/min = 50.0000 mm/s)!"
+        assert op1.find("plungeRate").attrib["Value"] == "50.0000"
         assert op1.find("rampRate").attrib["Value"] == "50.0000"
         assert op1.find("rampAngle").attrib["Value"] == "0"
+        assert op1.find("whichSide").attrib["Value"] == "0"
         assert op1.find("cutEntryType").attrib["Value"] == "0"
         assert op1.find("useTrochoidal").attrib["Value"] == "0"
+        assert op1.find("coolant").attrib["Value"] == "0"
+        assert op1.find("vacuum").attrib["Value"] == "0"
         assert op1.find("doTabs").attrib["Value"] == "0"
         assert op1.find("spindleSpeed").attrib["Value"] == "500"
         assert op1.find("ToolDef").find("name").attrib["Value"] == "A70 | 50% (35W/70W) | 20000Hz | F:18.86mm | 0.12x0.18mm"
