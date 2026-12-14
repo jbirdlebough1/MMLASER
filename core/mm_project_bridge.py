@@ -316,10 +316,22 @@ def _set_child_val(parent: ET.Element, tag: str, value: str) -> ET.Element:
     return el
 
 
-def _build_laser_tool_def(laser: Dict[str, Any], s_value: int, freq_hz: int, feed_mm_s: float) -> ET.Element:
+def _build_laser_tool_def(
+    laser: Dict[str, Any],
+    s_value: int,
+    freq_hz: int,
+    feed_mm_s: float,
+    power_pct: float,
+    eff_watts: float,
+) -> ET.Element:
     """Build native MillMage <ToolDef> representing the laser spot/power/focus datum (feeds in mm/s)."""
     td = ET.Element("ToolDef")
-    ET.SubElement(td, "name", {"Value": f"{laser['name']} ({laser['controller'].upper()} | {freq_hz}Hz | F:{float(laser['focal_length_mm']):g}mm)"})
+    tool_label = (
+        f"{laser['name']} | {power_pct:g}% ({eff_watts:g}W/{float(laser['optical_watts']):g}W) | "
+        f"{freq_hz}Hz | F:{float(laser['focal_length_mm']):g}mm | "
+        f"{float(laser['beam_x_mm']):g}x{float(laser['beam_y_mm']):g}mm"
+    )
+    ET.SubElement(td, "name", {"Value": tool_label})
     ET.SubElement(td, "type", {"Value": "End Mill"})
     ET.SubElement(td, "index", {"Value": "1"})
     ET.SubElement(td, "diameter", {"Value": f"{float(laser['kerf_mm']):.4f}"})
@@ -421,7 +433,7 @@ def apply_laser_to_mage(
         existing_td = op.find("ToolDef")
         if existing_td is not None:
             op.remove(existing_td)
-        new_td = _build_laser_tool_def(laser, s_value, freq_hz, feed_mm_s)
+        new_td = _build_laser_tool_def(laser, s_value, freq_hz, feed_mm_s, pct, eff_watts)
         op.insert(0, new_td)
 
         shapes_ch = str(op.attrib.get("Shapes", target_layer) or target_layer)

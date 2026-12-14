@@ -68,7 +68,7 @@ def build_mm_laser_tool_entry(laser: Dict[str, Any], index: int) -> Dict[str, An
         "Index": int(index),
         "Length": focal_mm,
         "MetricTool": True,
-        "Name": name,
+        "Name": f"{name} | {power_pct:g}% ({effective_watts:g}W/{optical_watts:g}W) | {freq_hz}Hz | F:{focal_mm:g}mm | {bx:g}x{by:g}mm",
         "Notes": notes,
         "PassDepth": 0.0,
         "PlungeRate": 0.0,

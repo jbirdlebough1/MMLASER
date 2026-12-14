@@ -159,7 +159,7 @@ def gate_3_non_destructive_tool_library_merge():
 
         entry = next(iter(merged["Laser"].values()))
         assert entry["Category"] == "Laser"
-        assert entry["Name"] == "A70"
+        assert entry["Name"] == "A70 | 50% (35W/70W) | 20000Hz | F:18.86mm | 0.12x0.18mm"
         assert entry["Diameter"] == 0.18
         assert entry["StepOver"] == 0.12
         assert entry["SpindleSpeed"] == 500
@@ -218,6 +218,7 @@ def gate_4_mage_operations_and_post_close_forceload():
         assert op1.find("useTrochoidal").attrib["Value"] == "0"
         assert op1.find("doTabs").attrib["Value"] == "0"
         assert op1.find("spindleSpeed").attrib["Value"] == "500"
+        assert op1.find("ToolDef").find("name").attrib["Value"] == "A70 | 50% (35W/70W) | 20000Hz | F:18.86mm | 0.12x0.18mm"
         op_name = op1.find("name").attrib["Value"]
         assert "50% (35W)" in op_name and "20000Hz" in op_name and "0.12x0.18mm" in op_name and "F:18.86mm" in op_name
 
