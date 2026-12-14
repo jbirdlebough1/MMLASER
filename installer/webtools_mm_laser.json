@@ -1,0 +1,14 @@
+{
+    "Laser": {
+        "URL": "http://127.0.0.1:8085/?caller=mm",
+        "AllowedDomains": [
+            "127.0.0.1",
+            "localhost",
+            "127.0.0.1:8085",
+            "localhost:8085"
+        ],
+        "AllowAll": true,
+        "UserAgentSuffix": "MillMage_0.9",
+        "Icon": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACBElEQVR4nO2bP0vDQBjGnzyEgpNjoVPATchYcO0gbu7Vwe8g3Zzdit/BQbu7iUNXoWNnoVOhX8GlEvAgxMufa3N3Xt78oEMv13vzPO97l7TNRafD8z0EQwgnNum8SUcIgWS9bdw3ajIFQhF+iBFRlQGhCjcxIiozQCfepLR8YnLukc6A4gChCD9EBw/5UCgUz11XGTQZIETqNLDMoS6I12kpVkFsK+jj/Kn1MR9m962Pya5nv64KYtuBry8vjh7j7eMTtiCEQwiHEA4hHEI4hHAI4RDCIYRDCCe2HcDmbWwQBihun+dfMOTlbnYGy0TqJzHb3wY36cjYgGS9bdUAnUZCOHQVyDSbbWe/DEI4hHAI4RDCoctgTRc2VwtgRl8BEA4hHLoOWDe/Xc7/jL4CIBxCOIRw6CNo2ULnegHMEF8BMTxxkqZ/s+3huYTYdcDdzVXtseHrezcN2OXED6bTZfH492IxUf1cmcD/Ir7YXlUpQS+Cg5zIaDyeqJfueGcM2P1msyg+30dngosqIDxQFF/XbhNCOIRw6CPofrVamrQ7MSCpeJ72WNQ1XV3ndWLz71W/Nu8Fyv77jOGYTJxa5XUZz5vkfAokDqqgSmS+3UX2tTtGbG+YaHJttyW+kQGudo3ojGj7/r+JjqjfNDXst83tTUtJzMbJUI1ofetsl6HvE/DNDy7P2XLnNqleAAAAAElFTkSuQmCC"
+    }
+}

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Laser - MillMage Laser Extension (MMLASER)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --panel-alt: #f8fafc;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #57606a;
+    --accent: #0969da;
+    --accent-hover: #0550ae;
+    --danger: #cf222e;
+    --ok: #1a7f37;
+    --warn: #9a6700;
+    --badge-fluidnc: #0969da;
+    --badge-grbl: #8250df;
+    --code-bg: #f6f8fa;
+  }
+  body.theme-dark {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-alt: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #2f81f7;
+    --accent-hover: #58a6ff;
+    --danger: #f85149;
+    --ok: #3fb950;
+    --warn: #d29922;
+    --badge-fluidnc: #1f6feb;
+    --badge-grbl: #8957e5;
+    --code-bg: #0d1117;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+  .brand .sub { font-size: 11px; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tab-btn, .btn {
+    border: 1px solid var(--border);
+    background: var(--panel-alt);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-success {
+    background: var(--ok);
+    color: #fff;
+    border-color: var(--ok);
+  }
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+  main { padding: 14px 16px; max-width: 1280px; margin: 0 auto; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .card h2 { margin: 0 0 10px 0; font-size: 14px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .form-full { grid-column: 1 / -1; }
+  label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--panel-alt);
+    color: var(--text);
+    font-size: 12px;
+  }
+  textarea { font-family: Consolas, monospace; min-height: 180px; resize: vertical; }
+  .row-inline { display: flex; gap: 8px; align-items: center; }
+  input[type="range"] { flex: 1; }
+  .readout-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+  .readout-highlight { font-weight: 700; color: var(--accent); font-size: 13px; }
+  .note-banner {
+    background: rgba(154, 103, 0, 0.08);
+    border: 1px solid rgba(154, 103, 0, 0.35);
+    color: var(--warn);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .laser-item {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: var(--panel-alt);
+  }
+  .laser-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .badge-fluidnc { background: var(--badge-fluidnc); }
+  .badge-grbl { background: var(--badge-grbl); }
+  .meta-line { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .empty-state {
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  #statusToast {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    display: none;
+  }
+  #statusToast.ok { display: block; background: rgba(26, 127, 55, 0.14); color: var(--ok); border: 1px solid var(--ok); }
+  #statusToast.err { display: block; background: rgba(207, 34, 46, 0.14); color: var(--danger); border: 1px solid var(--danger); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  th { background: var(--panel-alt); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div>
+      <h1>MillMage Laser Extension <span class="sub">(MMLASER · FluidNC / GRBL)</span></h1>
+      <div class="sub">Tool Library Folder: <b>Laser</b> &bull; Manual Focus Reference Only (Zero Z Motion)</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="library" id="tabBtnLibrary">1. Laser Library</button>
+    <button class="tab-btn" data-tab="operations" id="tabBtnOps">2. Apply to MillMage Ops</button>
+    <button class="tab-btn" data-tab="gcode" id="tabBtnGcode">3. FluidNC / GRBL G-Code</button>
+    <button class="btn" id="themeToggleBtn">Dark</button>
+  </div>
+</header>
+
+<main>
+  <div id="statusToast"></div>
+
+  <!-- TAB 1: LASER LIBRARY -->
+  <section class="tab-pane active" id="pane-library">
+    <div class="grid-2">
+      <div class="card">
+        <div class="row-inline" style="justify-content: space-between; margin-bottom: 8px;">
+          <h2 style="border:none; margin:0; padding:0;">Configured Lasers ("Laser" Folder)</h2>
+          <button class="btn btn-primary" id="newLaserBtn">+ New Laser</button>
+        </div>
+        <div id="laserListContainer">
+          <div class="empty-state">[NO LASERS CONFIGURED — ADD YOUR LASER HEAD]</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="formHeading">Create / Edit Laser Profile</h2>
+        <form id="laserForm">
+          <input type="hidden" id="fId" value="" />
+          <div class="form-grid">
+            <div>
+              <label for="fName">Laser Head Name</label>
+              <input type="text" id="fName" required placeholder="e.g. A70 or Lynyen 5W" />
+            </div>
+            <div>
+              <label for="fController">Controller Type (Per Laser)</label>
+              <select id="fController">
+                <option value="fluidnc">FluidNC</option>
+                <option value="grbl">GRBL (1.1 / grblHAL)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="fOpticalWatts">Rated Optical Output (W)</label>
+              <input type="number" id="fOpticalWatts" step="0.1" min="0.1" required placeholder="e.g. 70 or 5" />
+            </div>
+            <div>
+              <label for="fFeedRate">Default Feed Rate (mm/min)</label>
+              <input type="number" id="fFeedRate" step="10" min="1" value="1800" required />
+            </div>
+
+            <div class="form-full">
+              <label for="fPowerPct">Power (0 - 100%) — Live Optical Output Watts</label>
+              <div class="row-inline">
+                <input type="range" id="fPowerSlider" min="0" max="100" step="0.5" value="50" />
+                <input type="number" id="fPowerPct" min="0" max="100" step="0.5" value="50" style="width:90px;" />
+              </div>
+              <div class="readout-box" style="margin-top:6px;">
+                <span>Optical Output: <span class="readout-highlight" id="liveWattsReadout">-- W</span></span>
+                <span>Command Scale: <b id="liveSReadout">S500 / 1000</b></span>
+              </div>
+            </div>
+
+            <div>
+              <label for="fPwmMode">Laser Firing Mode</label>
+              <select id="fPwmMode">
+                <option value="M4">M4 (Dynamic Variable Power)</option>
+                <option value="M3">M3 (Constant Power)</option>
+              </select>
+            </div>
+            <div>
+              <label for="fSMax">Max S-Value ($30 / S_Scale)</label>
+              <input type="number" id="fSMax" min="1" step="1" value="1000" required />
+            </div>
+
+            <div class="form-full">
+              <label for="fFreqHz">Laser PWM Frequency (Restricted: 5,000 - 25,000 Hz)</label>
+              <div class="row-inline">
+                <input type="range" id="fFreqSlider" min="5000" max="25000" step="100" value="20000" />
+                <input type="number" id="fFreqHz" min="5000" max="25000" step="100" value="20000" style="width:110px;" required />
+              </div>
+            </div>
+
+            <div>
+              <label for="fBeamX">Beam Size X (mm)</label>
+              <input type="number" id="fBeamX" step="0.005" min="0.005" required placeholder="e.g. 0.12 or 0.08" />
+            </div>
+            <div>
+              <label for="fBeamY">Beam Size Y (mm)</label>
+              <input type="number" id="fBeamY" step="0.005" min="0.005" required placeholder="e.g. 0.18 or 0.08" />
+            </div>
+
+            <div class="form-full readout-box">
+              <span>Kerf (Tool Diameter): <b id="liveKerfReadout">-- mm</b></span>
+              <span>Fill Interval (StepOver): <b id="liveIntervalReadout">-- mm</b></span>
+              <span>Optimal DPI: <b id="liveDpiReadout">-- DPI</b></span>
+            </div>
+
+            <div>
+              <label for="fFocalMm">Focal Length (mm)</label>
+              <input type="number" id="fFocalMm" step="0.01" min="0" required placeholder="e.g. 30 or 18.86" />
+            </div>
+            <div>
+              <label for="fFocalRef">Focal Reference Note (Datum)</label>
+              <input type="text" id="fFocalRef" placeholder="e.g. from base of outer frame" />
+            </div>
+
+            <div class="form-full note-banner">
+              Manual Focus Only: Focal length &amp; datum are saved for operator reference and Operation labels. No automatic Z-axis focus move is ever emitted.
+            </div>
+
+            <div id="fluidncCmdWrap" class="form-full">
+              <label for="fFluidncCmd">FluidNC PWM Setting Command</label>
+              <input type="text" id="fFluidncCmd" value="$/laser/pwm_hz" />
+            </div>
+
+            <div class="form-full row-inline">
+              <input type="checkbox" id="fAirAssist" checked style="width:auto;" />
+              <label for="fAirAssist" style="margin:0;">Enable Air Assist (M8 / M9 in post-processed G-code)</label>
+            </div>
+
+            <div class="form-full row-inline" style="margin-top:4px;">
+              <button type="submit" class="btn btn-primary">Save &amp; Sync to MillMage "Laser" Library</button>
+              <button type="button" class="btn" id="resetFormBtn">Clear</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: APPLY TO MILLMAGE OPERATIONS -->
+  <section class="tab-pane" id="pane-operations">
+    <div class="card">
+      <div class="row-inline" style="justify-content: space-between;">
+        <h2 style="border:none; margin:0; padding:0;">Apply Laser Profile to Active MillMage Project</h2>
+        <button class="btn" id="refreshProjectBtn">Refresh Active .mage</button>
+      </div>
+      <div class="readout-box" style="margin-top:10px;">
+        <span>Active Project: <b id="activeProjPath">[Checking MillMage workspace...]</b></span>
+      </div>
+      <div class="form-grid" style="margin-top:12px;">
+        <div>
+          <label for="opLaserSelect">Select Laser from "Laser" Library</label>
+          <select id="opLaserSelect"></select>
+        </div>
+        <div>
+          <label for="opTargetLayer">Target Layer Index (if creating new Op)</label>
+          <input type="number" id="opTargetLayer" min="1" max="29" value="1" />
+        </div>
+        <div>
+          <label for="opPowerPct">Operation Power Override (0 - 100%)</label>
+          <div class="row-inline">
+            <input type="range" id="opPowerSlider" min="0" max="100" step="0.5" value="50" />
+            <input type="number" id="opPowerPct" min="0" max="100" step="0.5" value="50" style="width:90px;" />
+          </div>
+          <div class="meta-line">Live Optical Output: <b id="opLiveWatts">-- W</b></div>
+        </div>
+        <div>
+          <label for="opFreqHz">Operation Frequency (5,000 - 25,000 Hz)</label>
+          <input type="number" id="opFreqHz" min="5000" max="25000" step="100" value="20000" />
+        </div>
+      </div>
+
+      <div id="opsTableWrap" style="margin-top:12px;"></div>
+
+      <div class="row-inline" style="margin-top:12px;">
+        <button class="btn btn-success" id="applyAndReturnBtn">Apply Selected Laser &amp; Return to MillMage</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: G-CODE POST-PROCESSOR -->
+  <section class="tab-pane" id="pane-gcode">
+    <div class="card">
+      <h2>FluidNC / GRBL Laser G-Code Header &amp; Post-Processor</h2>
+      <div class="form-grid">
+        <div>
+          <label for="gcLaserSelect">Laser Profile</label>
+          <select id="gcLaserSelect"></select>
+        </div>
+        <div>
+          <label for="gcFreqHz">PWM Frequency (5,000 - 25,000 Hz)</label>
+          <input type="number" id="gcFreqHz" min="5000" max="25000" step="100" value="20000" />
+        </div>
+        <div class="form-full">
+          <label for="gcPowerPct">Power Override (0 - 100%): <b id="gcLiveWatts">-- W optical</b></label>
+          <div class="row-inline">
+            <input type="range" id="gcPowerSlider" min="0" max="100" step="0.5" value="50" />
+            <input type="number" id="gcPowerPct" min="0" max="100" step="0.5" value="50" style="width:90px;" />
+          </div>
+        </div>
+        <div>
+          <label for="gcInput">Input MillMage .nc G-Code (optional)</label>
+          <textarea id="gcInput" placeholder="Paste G-code here or leave empty to preview controller header..."></textarea>
+        </div>
+        <div>
+          <label for="gcOutput">Post-Processed FluidNC / GRBL Laser G-Code</label>
+          <textarea id="gcOutput" readonly placeholder="Click Preview Header or Post-Process .nc..."></textarea>
+        </div>
+      </div>
+      <div class="row-inline" style="margin-top:10px;">
+        <button class="btn btn-primary" id="gcPreviewBtn">Preview Header</button>
+        <button class="btn btn-success" id="gcProcessBtn">Post-Process .nc</button>
+        <button class="btn" id="gcDownloadBtn">Download .nc</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:8085' : '';
+let cachedLasers = [];
+let detectedProject = null;
+
+function apiUrl(path) {
+  return API_BASE + path;
+}
+
+function showToast(msg, isError) {
+  const el = document.getElementById('statusToast');
+  el.textContent = msg;
+  el.className = isError ? 'err' : 'ok';
+}
+
+function escapeHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function updateLiveFormReadouts() {
+  const watts = parseFloat(document.getElementById('fOpticalWatts').value);
+  const pct = parseFloat(document.getElementById('fPowerPct').value);
+  const smax = parseInt(document.getElementById('fSMax').value || '1000', 10);
+  const mode = document.getElementById('fPwmMode').value;
+
+  if (!isNaN(watts) && watts > 0 && !isNaN(pct)) {
+    const eff = (watts * (pct / 100.0)).toFixed(2);
+    document.getElementById('liveWattsReadout').textContent = `${eff} W (of ${watts} W)`;
+  } else {
+    document.getElementById('liveWattsReadout').textContent = '-- W';
+  }
+  if (!isNaN(pct) && !isNaN(smax) && smax > 0) {
+    const sval = Math.round((pct / 100.0) * smax);
+    document.getElementById('liveSReadout').textContent = `${mode} S${sval} / ${smax}`;
+  }
+
+  const bx = parseFloat(document.getElementById('fBeamX').value);
+  const by = parseFloat(document.getElementById('fBeamY').value);
+  if (!isNaN(bx) && bx > 0 && !isNaN(by) && by > 0) {
+    const kerf = Math.max(bx, by);
+    const interval = Math.min(bx, by);
+    const dpi = (25.4 / interval).toFixed(1);
+    document.getElementById('liveKerfReadout').textContent = `${kerf.toFixed(3)} mm`;
+    document.getElementById('liveIntervalReadout').textContent = `${interval.toFixed(3)} mm`;
+    document.getElementById('liveDpiReadout').textContent = `${dpi} DPI`;
+  } else {
+    document.getElementById('liveKerfReadout').textContent = '-- mm';
+    document.getElementById('liveIntervalReadout').textContent = '-- mm';
+    document.getElementById('liveDpiReadout').textContent = '-- DPI';
+  }
+
+  const ctrl = document.getElementById('fController').value;
+  document.getElementById('fluidncCmdWrap').style.display = ctrl === 'fluidnc' ? 'block' : 'none';
+}
+
+function getLaserById(id) {
+  return cachedLasers.find(l => l.id === id) || null;
+}
+
+function updateOpAndGcWattReadouts() {
+  const opL = getLaserById(document.getElementById('opLaserSelect').value);
+  const opPct = parseFloat(document.getElementById('opPowerPct').value);
+  if (opL && !isNaN(opPct)) {
+    const eff = (opL.optical_watts * (opPct / 100.0)).toFixed(2);
+    document.getElementById('opLiveWatts').textContent = `${eff} W optical of ${opL.optical_watts} W (${opPct}%)`;
+  } else {
+    document.getElementById('opLiveWatts').textContent = '-- W';
+  }
+
+  const gcL = getLaserById(document.getElementById('gcLaserSelect').value);
+  const gcPct = parseFloat(document.getElementById('gcPowerPct').value);
+  if (gcL && !isNaN(gcPct)) {
+    const eff = (gcL.optical_watts * (gcPct / 100.0)).toFixed(2);
+    document.getElementById('gcLiveWatts').textContent = `${eff} W optical of ${gcL.optical_watts} W`;
+  } else {
+    document.getElementById('gcLiveWatts').textContent = '-- W optical';
+  }
+}
+
+function populateSelects() {
+  const sels = ['opLaserSelect', 'gcLaserSelect'];
+  for (const sid of sels) {
+    const el = document.getElementById(sid);
+    const prev = el.value;
+    el.innerHTML = '';
+    if (!cachedLasers.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '[NO LASERS CONFIGURED]';
+      el.appendChild(opt);
+    } else {
+      for (const l of cachedLasers) {
+        const opt = document.createElement('option');
+        opt.value = l.id;
+        opt.textContent = `${l.name} (${l.controller.toUpperCase()} · ${l.optical_watts}W · ${l.freq_hz}Hz)`;
+        el.appendChild(opt);
+      }
+      if (prev && cachedLasers.some(l => l.id === prev)) {
+        el.value = prev;
+      }
+    }
+  }
+  const opL = getLaserById(document.getElementById('opLaserSelect').value);
+  if (opL) {
+    document.getElementById('opPowerPct').value = opL.power_pct;
+    document.getElementById('opPowerSlider').value = opL.power_pct;
+    document.getElementById('opFreqHz').value = opL.freq_hz;
+  }
+  const gcL = getLaserById(document.getElementById('gcLaserSelect').value);
+  if (gcL) {
+    document.getElementById('gcPowerPct').value = gcL.power_pct;
+    document.getElementById('gcPowerSlider').value = gcL.power_pct;
+    document.getElementById('gcFreqHz').value = gcL.freq_hz;
+  }
+  updateOpAndGcWattReadouts();
+}
+
+function renderLaserList() {
+  const wrap = document.getElementById('laserListContainer');
+  if (!cachedLasers.length) {
+    wrap.innerHTML = '<div class="empty-state">[NO LASERS CONFIGURED — ADD YOUR LASER HEAD]</div>';
+    populateSelects();
+    return;
+  }
+  wrap.innerHTML = cachedLasers.map(l => {
+    const badgeCls = l.controller === 'grbl' ? 'badge-grbl' : 'badge-fluidnc';
+    const focusText = l.focal_reference ? `${l.focal_length_mm}mm (${escapeHtml(l.focal_reference)})` : `${l.focal_length_mm}mm`;
+    return `
+      <div class="laser-item">
+        <div class="laser-item-top">
+          <div>
+            <b>${escapeHtml(l.name)}</b>
+            <span class="badge ${badgeCls}">${escapeHtml(l.controller.toUpperCase())}</span>
+          </div>
+          <div class="row-inline">
+            <button class="btn" onclick="editLaser('${escapeHtml(l.id)}')">Edit</button>
+            <button class="btn btn-danger" onclick="deleteLaser('${escapeHtml(l.id)}')">Delete</button>
+          </div>
+        </div>
+        <div class="meta-line">
+          Power: <b>${l.power_pct}% = ${l.effective_watts}W</b> optical (of ${l.optical_watts}W) &bull; ${escapeHtml(l.pwm_mode)} S${l.s_value}/${l.s_max}
+        </div>
+        <div class="meta-line">
+          Freq: <b>${l.freq_hz} Hz</b> &bull; Beam: <b>${l.beam_x_mm} x ${l.beam_y_mm} mm</b> (Kerf ${l.kerf_mm}mm, ${l.optimal_dpi} DPI)
+        </div>
+        <div class="meta-line">
+          Manual Focus Ref: <b>${focusText}</b> &bull; Feed: ${l.feed_rate_mm_min} mm/min
+        </div>
+      </div>
+    `;
+  }).join('');
+  populateSelects();
+}
+
+function resetLaserForm() {
+  document.getElementById('fId').value = '';
+  document.getElementById('fName').value = '';
+  document.getElementById('fController').value = 'fluidnc';
+  document.getElementById('fOpticalWatts').value = '';
+  document.getElementById('fFeedRate').value = '1800';
+  document.getElementById('fPowerSlider').value = '50';
+  document.getElementById('fPowerPct').value = '50';
+  document.getElementById('fPwmMode').value = 'M4';
+  document.getElementById('fSMax').value = '1000';
+  document.getElementById('fFreqSlider').value = '20000';
+  document.getElementById('fFreqHz').value = '20000';
+  document.getElementById('fBeamX').value = '';
+  document.getElementById('fBeamY').value = '';
+  document.getElementById('fFocalMm').value = '';
+  document.getElementById('fFocalRef').value = '';
+  document.getElementById('fFluidncCmd').value = '$/laser/pwm_hz';
+  document.getElementById('fAirAssist').checked = true;
+  document.getElementById('formHeading').textContent = 'Create New Laser Profile';
+  updateLiveFormReadouts();
+}
+
+function editLaser(id) {
+  const l = getLaserById(id);
+  if (!l) return;
+  document.getElementById('fId').value = l.id;
+  document.getElementById('fName').value = l.name;
+  document.getElementById('fController').value = l.controller;
+  document.getElementById('fOpticalWatts').value = l.optical_watts;
+  document.getElementById('fFeedRate').value = l.feed_rate_mm_min;
+  document.getElementById('fPowerSlider').value = l.power_pct;
+  document.getElementById('fPowerPct').value = l.power_pct;
+  document.getElementById('fPwmMode').value = l.pwm_mode;
+  document.getElementById('fSMax').value = l.s_max;
+  document.getElementById('fFreqSlider').value = l.freq_hz;
+  document.getElementById('fFreqHz').value = l.freq_hz;
+  document.getElementById('fBeamX').value = l.beam_x_mm;
+  document.getElementById('fBeamY').value = l.beam_y_mm;
+  document.getElementById('fFocalMm').value = l.focal_length_mm;
+  document.getElementById('fFocalRef').value = l.focal_reference || '';
+  document.getElementById('fFluidncCmd').value = l.fluidnc_pwm_cmd || '$/laser/pwm_hz';
+  document.getElementById('fAirAssist').checked = !!l.air_assist;
+  document.getElementById('formHeading').textContent = 'Edit Laser: ' + l.name;
+  updateLiveFormReadouts();
+}
+
+async function loadLasers() {
+  try {
+    const resp = await fetch(apiUrl('/api/lasers'));
+    const data = await resp.json();
+    cachedLasers = data.lasers || [];
+    renderLaserList();
+  } catch (err) {
+    console.warn('[MIL-SPEC HANDLED FAULT] loadLasers:', err);
+    showToast('Failed to load laser profiles: ' + err.message, true);
+  }
+}
+
+async function saveLaserForm(evt) {
+  evt.preventDefault();
+  const freqVal = parseInt(document.getElementById('fFreqHz').value, 10);
+  if (isNaN(freqVal) || freqVal < 5000 || freqVal > 25000) {
+    showToast('Laser frequency must be between 5,000 and 25,000 Hz.', true);
+    return;
+  }
+  const payload = {
+    id: document.getElementById('fId').value.trim(),
+    name: document.getElementById('fName').value.trim(),
+    controller: document.getElementById('fController').value,
+    optical_watts: parseFloat(document.getElementById('fOpticalWatts').value),
+    feed_rate_mm_min: parseFloat(document.getElementById('fFeedRate').value),
+    power_pct: parseFloat(document.getElementById('fPowerPct').value),
+    pwm_mode: document.getElementById('fPwmMode').value,
+    s_max: parseInt(document.getElementById('fSMax').value, 10),
+    freq_hz: freqVal,
+    beam_x_mm: parseFloat(document.getElementById('fBeamX').value),
+    beam_y_mm: parseFloat(document.getElementById('fBeamY').value),
+    focal_length_mm: parseFloat(document.getElementById('fFocalMm').value || '0'),
+    focal_reference: document.getElementById('fFocalRef').value.trim(),
+    fluidnc_pwm_cmd: document.getElementById('fFluidncCmd').value.trim() || '$/laser/pwm_hz',
+    air_assist: document.getElementById('fAirAssist').checked,
+  };
+  try {
+    const resp = await fetch(apiUrl('/api/lasers'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const res = await resp.json();
+    if (!resp.ok || res.status !== 'ok') {
+      showToast(res.message || 'Validation error saving laser', true);
+      return;
+    }
+    showToast(`Saved '${res.laser.name}' & synced MillMage "Laser" library (${res.laser.effective_watts}W @ ${res.laser.power_pct}%).`, false);
+    await loadLasers();
+    editLaser(res.laser.id);
+  } catch (err) {
+    console.warn('[MIL-SPEC HANDLED FAULT] saveLaserForm:', err);
+    showToast('Failed saving laser: ' + err.message, true);
+  }
+}
+
+async function deleteLaser(id) {
+  try {
+    const resp = await fetch(apiUrl('/api/lasers?id=' + encodeURIComponent(id)), { method: 'DELETE' });
+    const res = await resp.json();
+    if (!resp.ok) {
+      showToast(res.message || 'Delete failed', true);
+      return;
+    }
+    if (document.getElementById('fId').value === id) resetLaserForm();
+    showToast('Deleted laser and synced MillMage "Laser" library.', false);
+    await loadLasers();
+  } catch (err) {
+    console.warn('[MIL-SPEC HANDLED FAULT] deleteLaser:', err);
+    showToast('Delete error: ' + err.message, true);
+  }
+}
+
+async function refreshActiveProject() {
+  try {
+    const resp = await fetch(apiUrl('/api/mm/active-project'));
+    detectedProject = await resp.json();
+    const pathEl = document.getElementById('activeProjPath');
+    const opsWrap = document.getElementById('opsTableWrap');
+    if (detectedProject.status === 'ok' && detectedProject.project_path) {
+      pathEl.textContent = detectedProject.project_path;
+      const ops = detectedProject.operations || [];
+      if (!ops.length) {
+        opsWrap.innerHTML = '<div class="empty-state">No existing Operations in .mage — Applying will create Laser Op 1 on target layer.</div>';
+      } else {
+        opsWrap.innerHTML = `
+          <table>
+            <thead><tr><th>Apply</th><th>#</th><th>Layer</th><th>Operation Name</th><th>Current Tool</th><th>Speed / Feed</th></tr></thead>
+            <tbody>
+              ${ops.map(op => `
+                <tr>
+                  <td><input type="checkbox" class="op-select-cb" value="${op.index}" checked style="width:auto;" /></td>
+                  <td>${op.index + 1}</td>
+                  <td>C${String(op.shapes_layer).padStart(2, '0')}</td>
+                  <td>${escapeHtml(op.name)}</td>
+                  <td>${escapeHtml(op.tool_name || '-')}</td>
+                  <td>S${escapeHtml(op.spindle_speed)} / F${escapeHtml(op.feed_rate)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    } else {
+      pathEl.textContent = detectedProject.message || '[NO SAVED .MAGE OPEN IN MILLMAGE]';
+      opsWrap.innerHTML = '<div class="empty-state">[NO ACTIVE .MAGE PROJECT — SAVE YOUR PROJECT IN MILLMAGE AND CLICK REFRESH]</div>';
+    }
+  } catch (err) {
+    console.warn('[MIL-SPEC HANDLED FAULT] refreshActiveProject:', err);
+  }
+}
+
+async function applyLaserAndReturn() {
+  const laserId = document.getElementById('opLaserSelect').value;
+  if (!laserId) {
+    showToast('Create or select a laser first.', true);
+    return;
+  }
+  const checkedOps = Array.from(document.querySelectorAll('.op-select-cb:checked')).map(cb => parseInt(cb.value, 10));
+  const payload = {
+    laser_id: laserId,
+    project_path: (detectedProject && detectedProject.project_path) || '',
+    power_pct: parseFloat(document.getElementById('opPowerPct').value),
+    freq_hz: parseInt(document.getElementById('opFreqHz').value, 10),
+    target_layer: parseInt(document.getElementById('opTargetLayer').value || '1', 10),
+    op_indexes: checkedOps.length ? checkedOps : null,
+  };
+  try {
+    const resp = await fetch(apiUrl('/api/mm/apply-laser'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const res = await resp.json();
+    if (!resp.ok || res.status !== 'ok') {
+      showToast(res.message || 'Apply failed', true);
+      return;
+    }
+    showToast(`Applied ${res.effective_watts}W @ ${res.freq_hz}Hz to ${res.project_name}. Reloading MillMage...`, false);
+    if (res.close_dock_url) {
+      try {
+        const link = document.createElement('a');
+        link.href = apiUrl(res.close_dock_url);
+        link.download = 'mmlaser_return.svg';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => { if (link.parentNode) link.parentNode.removeChild(link); }, 1500);
+      } catch (dlErr) {
+        console.warn('[MIL-SPEC HANDLED FAULT] applyLaserAndReturn.closeDock:', dlErr);
+      }
+    }
+    setTimeout(() => {
+      try { window.open('', '_self', ''); window.close(); } catch (wErr) { console.warn('[MIL-SPEC HANDLED FAULT] window.close:', wErr); }
+    }, 650);
+  } catch (err) {
+    console.warn('[MIL-SPEC HANDLED FAULT] applyLaserAndReturn:', err);
+    showToast('Apply error: ' + err.message, true);
+  }
+}
+
+async function runGcodeEndpoint(endpoint) {
+  const laserId = document.getElementById('gcLaserSelect').value;
+  if (!laserId) {
+    showToast('Select a laser first.', true);
+    return;
+  }
+  try {
+    const resp = await fetch(apiUrl(endpoint), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        laser_id: laserId,
+        power_pct: parseFloat(document.getElementById('gcPowerPct').value),
+        freq_hz: parseInt(document.getElementById('gcFreqHz').value, 10),
+        gcode: document.getElementById('gcInput').value,
+      }),
+    });
+    const res = await resp.json();
+    if (!resp.ok || res.status !== 'ok') {
+      showToast(res.message || 'G-code error', true);
+      return;
+    }
+    document.getElementById('gcOutput').value = res.gcode;
+    showToast(`Generated ${res.controller.toUpperCase()} laser G-code (manual focus only, zero Z move).`, false);
+  } catch (err) {
+    console.warn('[MIL-SPEC HANDLED FAULT] runGcodeEndpoint:', err);
+    showToast('G-code error: ' + err.message, true);
+  }
+}
+
+function downloadOutputGcode() {
+  const txt = document.getElementById('gcOutput').value;
+  if (!txt.trim()) {
+    showToast('Generate post-processed G-code first.', true);
+    return;
+  }
+  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mmlaser_output.nc';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    if (a.parentNode) a.parentNode.removeChild(a);
+  }, 1500);
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const target = btn.getAttribute('data-tab');
+    document.getElementById('pane-' + target).classList.add('active');
+    if (target === 'operations') refreshActiveProject();
+  });
+});
+
+document.getElementById('themeToggleBtn').addEventListener('click', () => {
+  document.body.classList.toggle('theme-dark');
+  document.getElementById('themeToggleBtn').textContent = document.body.classList.contains('theme-dark') ? 'Light' : 'Dark';
+});
+
+document.getElementById('fPowerSlider').addEventListener('input', e => { document.getElementById('fPowerPct').value = e.target.value; updateLiveFormReadouts(); });
+document.getElementById('fPowerPct').addEventListener('input', e => { document.getElementById('fPowerSlider').value = e.target.value; updateLiveFormReadouts(); });
+document.getElementById('fFreqSlider').addEventListener('input', e => { document.getElementById('fFreqHz').value = e.target.value; });
+document.getElementById('fFreqHz').addEventListener('input', e => { document.getElementById('fFreqSlider').value = e.target.value; });
+['fOpticalWatts', 'fSMax', 'fPwmMode', 'fBeamX', 'fBeamY', 'fController'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateLiveFormReadouts);
+  document.getElementById(id).addEventListener('change', updateLiveFormReadouts);
+});
+
+document.getElementById('opPowerSlider').addEventListener('input', e => { document.getElementById('opPowerPct').value = e.target.value; updateOpAndGcWattReadouts(); });
+document.getElementById('opPowerPct').addEventListener('input', e => { document.getElementById('opPowerSlider').value = e.target.value; updateOpAndGcWattReadouts(); });
+document.getElementById('opLaserSelect').addEventListener('change', () => {
+  const l = getLaserById(document.getElementById('opLaserSelect').value);
+  if (l) {
+    document.getElementById('opPowerPct').value = l.power_pct;
+    document.getElementById('opPowerSlider').value = l.power_pct;
+    document.getElementById('opFreqHz').value = l.freq_hz;
+  }
+  updateOpAndGcWattReadouts();
+});
+
+document.getElementById('gcPowerSlider').addEventListener('input', e => { document.getElementById('gcPowerPct').value = e.target.value; updateOpAndGcWattReadouts(); });
+document.getElementById('gcPowerPct').addEventListener('input', e => { document.getElementById('gcPowerSlider').value = e.target.value; updateOpAndGcWattReadouts(); });
+document.getElementById('gcLaserSelect').addEventListener('change', () => {
+  const l = getLaserById(document.getElementById('gcLaserSelect').value);
+  if (l) {
+    document.getElementById('gcPowerPct').value = l.power_pct;
+    document.getElementById('gcPowerSlider').value = l.power_pct;
+    document.getElementById('gcFreqHz').value = l.freq_hz;
+  }
+  updateOpAndGcWattReadouts();
+});
+
+document.getElementById('laserForm').addEventListener('submit', saveLaserForm);
+document.getElementById('newLaserBtn').addEventListener('click', resetLaserForm);
+document.getElementById('resetFormBtn').addEventListener('click', resetLaserForm);
+document.getElementById('refreshProjectBtn').addEventListener('click', refreshActiveProject);
+document.getElementById('applyAndReturnBtn').addEventListener('click', applyLaserAndReturn);
+document.getElementById('gcPreviewBtn').addEventListener('click', () => runGcodeEndpoint('/api/gcode/preview'));
+document.getElementById('gcProcessBtn').addEventListener('click', () => runGcodeEndpoint('/api/gcode/post-process'));
+document.getElementById('gcDownloadBtn').addEventListener('click', downloadOutputGcode);
+
+updateLiveFormReadouts();
+loadLasers();
+refreshActiveProject();
+</script>
+</body>
+</html>
