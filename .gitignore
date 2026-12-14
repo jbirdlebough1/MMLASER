@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 dist/*.exe
+!dist/MMLASER_Setup.exe
 output/
 *.bak
 config/lasers.json
